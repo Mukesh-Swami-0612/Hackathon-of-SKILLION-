@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Search</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <script>
+    let token = localStorage.getItem('token') || '';
+    async function list(){
+      const q = document.getElementById('q').value;
+      const url = '/api/resumes?limit=10&offset=0' + (q?('&q='+encodeURIComponent(q)):'');
+      const res = await fetch(url, { headers: token?{ 'Authorization':'Bearer '+token }:undefined });
+      const data = await res.json();
+      document.getElementById('out').textContent = JSON.stringify(data,null,2);
+    }
+    async function ask(){
+      const q = document.getElementById('q').value;
+      const res = await fetch('/api/ask', { method: 'POST', headers: { 'Content-Type':'application/json', ...(token?{'Authorization':'Bearer '+token}:{}) }, body: JSON.stringify({ query:q, k:5 }) });
+      const data = await res.json();
+      document.getElementById('out').textContent = JSON.stringify(data,null,2);
+    }
+  </script>
+</head>
+<body>
+  <div class="orb o2"></div>
+  <div class="orb o3"></div>
+  <div class="container">
+    <div class="nav" data-animate data-delay="1">
+      <a href="/" class="brand"><div class="logo"></div><span>ResumeRAG</span></a>
+      <div>
+        <a href="/upload.html">Upload</a>
+        <a href="/search.html" class="cta">Search</a>
+        <a href="/jobs.html">Jobs</a>
+      </div>
+    </div>
+
+    <h1 data-animate data-delay="2">Search Resumes</h1>
+    <div class="card" data-animate data-delay="3">
+      <div class="inputs">
+        <input id="q" placeholder="e.g. Senior React developer, Node, AWS" />
+        <div class="actions">
+          <button class="btn" onclick="list()">List</button>
+          <button class="btn primary" onclick="ask()">Ask (semantic)</button>
+        </div>
+      </div>
+      <pre id="out" class="pretty"></pre>
+    </div>
+  </div>
+</body>
+</html>
+
+

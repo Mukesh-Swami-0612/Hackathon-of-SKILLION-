@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Candidate</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <script>
+    let token = localStorage.getItem('token') || '';
+    function getParam(name){ const u=new URL(location.href); return u.searchParams.get(name); }
+    async function load(){
+      const id = getParam('id') || (location.pathname.split('/').pop());
+      const res = await fetch('/api/resumes/'+id, { headers: token?{ 'Authorization':'Bearer '+token }:undefined });
+      const data = await res.json();
+      document.getElementById('title').textContent = 'Candidate #' + id + ' - ' + (data.original_filename||'');
+      document.getElementById('text').textContent = data.text || JSON.stringify(data,null,2);
+    }
+    window.addEventListener('DOMContentLoaded', load);
+  </script>
+</head>
+<body>
+  <div class="orb o2"></div>
+  <div class="orb o3"></div>
+  <div class="container">
+    <div class="nav" data-animate data-delay="1">
+      <a href="/" class="brand"><div class="logo"></div><span>ResumeRAG</span></a>
+      <div>
+        <a href="/upload.html">Upload</a>
+        <a href="/search.html">Search</a>
+        <a href="/jobs.html">Jobs</a>
+      </div>
+    </div>
+
+    <h1 id="title" data-animate data-delay="2">Candidate</h1>
+    <div class="card" data-animate data-delay="3">
+      <pre id="text" class="pretty"></pre>
+    </div>
+  </div>
+</body>
+</html>
+
+

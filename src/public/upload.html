@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Upload Resumes</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <script>
+    let token = localStorage.getItem('token') || '';
+    async function uploadFile(){
+      const f = document.getElementById('file').files[0];
+      const fd = new FormData();
+      fd.append('file', f);
+      const res = await fetch('/api/resumes', { method: 'POST', headers: token?{ 'Authorization':'Bearer '+token }:undefined, body: fd });
+      const data = await res.json();
+      document.getElementById('out').textContent = JSON.stringify(data,null,2);
+    }
+  </script>
+</head>
+<body>
+  <div class="orb o2"></div>
+  <div class="orb o3"></div>
+  <div class="container">
+    <div class="nav" data-animate data-delay="1">
+      <a href="/" class="brand"><div class="logo"></div><span>ResumeRAG</span></a>
+      <div>
+        <a href="/upload.html" class="cta">Upload</a>
+        <a href="/search.html">Search</a>
+        <a href="/jobs.html">Jobs</a>
+      </div>
+    </div>
+
+    <h1 data-animate data-delay="2">Upload Resumes <span class="pill">PDF • DOCX • ZIP</span></h1>
+    <div class="card" data-animate data-delay="3">
+      <div class="inputs">
+        <input type="file" id="file" />
+        <button class="btn primary" onclick="uploadFile()">Upload</button>
+      </div>
+      <pre id="out" class="pretty"></pre>
+    </div>
+  </div>
+</body>
+</html>
+
+

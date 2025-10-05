@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ResumeRAG</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <script>
+    let token = localStorage.getItem('token') || '';
+    function setToken(t) { token = t; localStorage.setItem('token', t); }
+    async function api(path, opts={}) {
+      const res = await fetch(path, { ...opts, headers: { 'Content-Type': 'application/json', ...(opts.headers||{}), ...(token?{'Authorization':'Bearer '+token}:{}) } });
+      const data = await res.json();
+      return { res, data };
+    }
+  </script>
+</head>
+<body>
+  <div class="orb o2"></div>
+  <div class="orb o3"></div>
+  <div class="container">
+    <div class="nav" data-animate data-delay="1">
+      <a href="/" class="brand"><div class="logo"></div><span>ResumeRAG</span></a>
+      <div>
+        <a href="/upload.html">Upload</a>
+        <a href="/search.html">Search</a>
+        <a href="/jobs.html" class="cta">Jobs</a>
+      </div>
+    </div>
+
+    <section class="hero">
+      <div data-animate data-delay="2">
+        <span class="pill">AI-powered hiring</span>
+        <h1>Find the right candidate in seconds, not weeks.</h1>
+        <p>Upload resumes, create jobs, and let semantic search with RAG surface the perfect matches. Fast, private, and delightful to use.</p>
+        <div class="actions">
+          <a class="btn primary" href="/upload.html">Upload Resumes</a>
+          <a class="btn" href="/search.html">Search Talent</a>
+        </div>
+      </div>
+      <div class="visual" data-animate data-delay="3">
+        <div class="card">
+          <h3>Login</h3>
+          <div class="inputs">
+            <input id="email" placeholder="email" value="admin@mail.com" />
+            <input id="password" placeholder="password" type="password" value="admin123" />
+            <button class="btn primary" onclick="login()">Login</button>
+          </div>
+          <pre id="out" class="pretty"></pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid" data-animate data-delay="4">
+      <div class="card feature">
+        <h4>Smart Matching</h4>
+        <p>Embed and rank resumes against job descriptions using modern embeddings.</p>
+      </div>
+      <div class="card feature">
+        <h4>Private by Default</h4>
+        <p>Your data stays on your server. No external calls for proprietary info.</p>
+      </div>
+      <div class="card feature">
+        <h4>Blazing Fast</h4>
+        <p>Optimized queries and vector search deliver instant results.</p>
+      </div>
+    </section>
+
+    <div class="footer" data-animate data-delay="5">© <span id="yr"></span> ResumeRAG</div>
+  </div>
+  <script>
+    async function login() {
+      const { data } = await api('/api/login', { method: 'POST', body: JSON.stringify({ email: email.value, password: password.value }) });
+      if (data.token) { setToken(data.token); out.textContent = 'Logged in'; } else { out.textContent = JSON.stringify(data,null,2); }
+    }
+    document.getElementById('yr').textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
+
+

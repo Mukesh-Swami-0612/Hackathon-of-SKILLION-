@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Jobs</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <script>
+    let token = localStorage.getItem('token') || '';
+    async function createJob(){
+      const title = document.getElementById('title').value;
+      const description = document.getElementById('description').value;
+      const res = await fetch('/api/jobs', { method: 'POST', headers: { 'Content-Type':'application/json', ...(token?{'Authorization':'Bearer '+token}:{}) }, body: JSON.stringify({ title, description }) });
+      const data = await res.json();
+      document.getElementById('out').textContent = JSON.stringify(data,null,2);
+    }
+    async function getJob(){
+      const id = document.getElementById('jobId').value;
+      const res = await fetch('/api/jobs/'+id, { headers: token?{ 'Authorization':'Bearer '+token }:undefined });
+      const data = await res.json();
+      document.getElementById('out').textContent = JSON.stringify(data,null,2);
+    }
+    async function matchJob(){
+      const id = document.getElementById('jobId').value;
+      const res = await fetch('/api/jobs/'+id+'/match', { method: 'POST', headers: { 'Content-Type':'application/json', ...(token?{'Authorization':'Bearer '+token}:{}) }, body: JSON.stringify({ top_n:5 }) });
+      const data = await res.json();
+      document.getElementById('out').textContent = JSON.stringify(data,null,2);
+    }
+  </script>
+</head>
+<body>
+  <div class="orb o2"></div>
+  <div class="orb o3"></div>
+  <div class="container">
+    <div class="nav" data-animate data-delay="1">
+      <a href="/" class="brand"><div class="logo"></div><span>ResumeRAG</span></a>
+      <div>
+        <a href="/upload.html">Upload</a>
+        <a href="/search.html">Search</a>
+        <a href="/jobs.html" class="cta">Jobs</a>
+      </div>
+    </div>
+
+    <h1 data-animate data-delay="2">Jobs</h1>
+    <div class="grid" data-animate data-delay="3">
+      <div class="card">
+        <h3>Create Job</h3>
+        <div class="inputs">
+          <input id="title" placeholder="Job title" />
+          <textarea id="description" placeholder="Description" rows="8"></textarea>
+          <button class="btn primary" onclick="createJob()">Create</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Retrieve & Match</h3>
+        <div class="inputs">
+          <input id="jobId" placeholder="Job ID" />
+          <div class="actions">
+            <button class="btn" onclick="getJob()">Get</button>
+            <button class="btn primary" onclick="matchJob()">Match Top 5</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <pre id="out" class="pretty" data-animate data-delay="4"></pre>
+  </div>
+</body>
+</html>
+
+
