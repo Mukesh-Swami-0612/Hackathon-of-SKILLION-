@@ -63,10 +63,24 @@ app.use('/api', jobsRouter);
 app.use(notFoundMiddleware);
 app.use(errorMiddleware);
 
-const PORT = process.env.PORT || 3000;
-app.listen(PORT, async () => {
-  await db.init();
-  console.log(`Server listening on http://localhost:${PORT}`);
-});
+// Initialize DB once per cold start in serverless / or on local start
+let dbInitPromise;
+export async function ensureDb() {
+  if (!dbInitPromise) dbInitPromise = db.init();
+  return dbInitPromise;
+}
+
+// Export the app for serverless handlers
+export default app;
+
+// Only listen when running locally via node src/server.js
+if (process.env.NODE_ENV !== 'production' && !process.env.VERCEL) {
+  const PORT = process.env.PORT || 3000;
+  ensureDb().then(() => {
+    app.listen(PORT, () => {
+      console.log(`Server listening on http://localhost:${PORT}`);
+    });
+  });
+}
 
 

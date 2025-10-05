@@ -1,10 +1,22 @@
 import sqlite3 from 'sqlite3';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import fs from 'fs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const dbPath = path.join(__dirname, '../../data.sqlite');
+
+function resolveDbPath() {
+  // Allow override via env
+  if (process.env.SQLITE_FILE) return process.env.SQLITE_FILE;
+  // In serverless environments, write to /tmp (ephemeral, but writable)
+  const isServerless = !!(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME || process.env.GCP_PROJECT);
+  if (isServerless) return '/tmp/data.sqlite';
+  // Default to repository data file for local/dev
+  return path.join(__dirname, '../../data.sqlite');
+}
+
+const dbPath = resolveDbPath();
 
 let connection;
 
@@ -77,6 +89,13 @@ export const db = {
   async init() {
     if (!connection) {
       sqlite3.verbose();
+      // Ensure directory exists for non-tmp absolute paths
+      try {
+        const dir = path.dirname(dbPath);
+        if (dir && dir !== '/' && !dbPath.startsWith(':memory:')) {
+          if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+        }
+      } catch {}
       connection = new sqlite3.Database(dbPath);
       await migrate(connection);
     }

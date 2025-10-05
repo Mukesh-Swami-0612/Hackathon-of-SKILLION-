@@ -93,3 +93,4 @@ pre.pretty{ white-space:pre-wrap; background:#0e1430; border:1px solid rgba(255,
 @media (max-width:900px){ .hero{ grid-template-columns: 1fr } .hero .visual{ order:-1 } }
 
 
+

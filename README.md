@@ -73,4 +73,13 @@ Static pages served from `src/public/`:
 
 Express app with middlewares for CORS, rate limiting, idempotency, and uniform errors. SQLite is used with a lightweight helper and simple migrations. Resume parsing uses plaintext; embeddings are JSON term-frequency maps to keep it deterministic and judge-friendly. PII redaction masks emails/phones/addresses for non-recruiters. Matching and ask endpoints reuse the same scoring for consistency. Static HTML pages exercise the APIs without extra frameworks.
 
+## Deploying to Vercel
+
+- The Express app is exported from `src/server.js` (no `app.listen` in production).
+- Serverless handler at `src/api/index.js` invokes the Express app and ensures DB init.
+- SQLite file resolves to `/tmp/data.sqlite` on serverless; persistence across deployments is not guaranteed. For persistence, point `SQLITE_FILE` env to a mounted volume or use an external DB.
+- Static pages under `src/public/` are served by Express in the same function.
+
+Local dev remains unchanged with `npm run dev`.
+
 
